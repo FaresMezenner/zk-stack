@@ -28,11 +28,6 @@ template IsCopy(j, bits) {
     
     // condition A for copy to be true is that we're in a PUSH (1) or NOP (0) AND sp >= 1 AND column < sp
     // it's cheaper to check sp!=0 rather than sp >=1
-    //////////////////////////////////////
-    // component spLtOne = LessThan(32);//
-    // spLtOne.in[0] <== sp;            //
-    // spLtOne.in[1] <== 1;             //
-    //////////////////////////////////////
     signal spIsZero <== IsZero()(sp);
     signal spGteOne <== 1-spIsZero;
 
@@ -47,11 +42,6 @@ template IsCopy(j, bits) {
     // condition B for copy tp be true is that we're in POP (2) AND sp >= 2 AND column < sp-1
 
     // it's cheaper to check sp!=0 AND sp!=1 rather than sp >=1
-    //////////////////////////////////////
-    // component spLtTwo = LessThan(32);//
-    // spLtTwo.in[0] <== sp;            //
-    // spLtTwo.in[1] <== 2;             //
-    //////////////////////////////////////
     signal spIsOne <== IsEqual()([sp, 1]);
     signal spGteTwo <== (1 - spIsZero)* (1 - spIsOne);
 
@@ -214,7 +204,7 @@ template StackBuilder(n) {
         EqNop[i].in[1] <== instr[2*i];
         metaTable[i][IS_NOP] <== EqNop[i].out;
 
-        // checking that we're not pushing empty stack
+        // checking that we're not popping empty stack
         spIsZero[i] = IsZero();
         spIsZero[i].in <== sp[i];
         // the one-hotness is guranteed because we us IsEqual to create the meat table values, not more than one can have its value as 1
